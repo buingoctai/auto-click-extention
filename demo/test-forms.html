@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Form Test — Auto Click &amp; Loop Extension</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 80px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .hero {
+      background: #111827;
+      color: #f9fafb;
+      padding: 18px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 20px; }
+    .hero p { margin: 0; color: #d1d5db; font-size: 14px; line-height: 1.5; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .card-header h2 { margin: 0; font-size: 16px; }
+    .counter-pill {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .field {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+    }
+    .field label {
+      font-weight: 600;
+      font-size: 13px;
+      color: #374151;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .autocomplete-list {
+      margin: 4px 0 0;
+      padding: 4px;
+      list-style: none;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .autocomplete-list[hidden] {
+      display: none;
+    }
+    .autocomplete-item {
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .autocomplete-item:hover {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .autocomplete-item[aria-disabled="true"] {
+      color: #6b7280;
+      cursor: default;
+      background: #f9fafb;
+    }
+    .radio-group {
+      display: flex;
+      gap: 14px;
+      padding: 4px 0;
+    }
+    .radio-group label,
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: #2563eb; color: #ffffff; }
+    .btn-success { background: #10b981; color: #052e16; }
+    .btn-secondary { background: #e5e7eb; color: #1f2937; }
+    .status-box {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      font-size: 13px;
+    }
+    .history-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      max-height: 130px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      color: #374151;
+    }
+    #spa-delayed-area {
+      margin-top: 10px;
+      min-height: 36px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>Trang Demo Test — Auto Click &amp; Form Loop (MV3)</h1>
+      <p>
+        Mở popup extension → bấm <strong>Bắt đầu Ghi</strong> → điền và gửi một trong hai form dưới đây → bấm <strong>Dừng Ghi</strong> → cấu hình số vòng lặp rồi bấm <strong>Chạy Auto Loop</strong>.
+      </p>
+    </div>
+
+    <div class="grid">
+      <!-- MODE A: SPA FORM -->
+      <section class="card" id="mode-a-card">
+        <div class="card-header">
+          <h2>Chế độ A: Form SPA (Controlled + Fetch API trễ)</h2>
+          <span class="counter-pill">Thành công: <span id="spa-submit-count">0</span></span>
+        </div>
+
+        <form id="spa-form" novalidate>
+          <div class="field">
+            <label for="spa-fullname">Họ và tên (SPA)</label>
+            <input id="spa-fullname" name="spaFullname" data-testid="spa-fullname" type="text" placeholder="Ví dụ: Nguyễn Thị Minh" required />
+          </div>
+
+          <div class="field">
+            <label for="spa-email">Email liên hệ</label>
+            <input id="spa-email" name="spaEmail" data-testid="spa-email" type="email" placeholder="minh@thimacxinh.vn" required />
+          </div>
+
+          <div class="field">
+            <label for="spa-product-search">Tìm sản phẩm (Autocomplete API 350ms, đóng khi blur)</label>
+            <input
+              id="spa-product-search"
+              name="spaProductSearch"
+              data-testid="spa-product-search"
+              type="text"
+              autocomplete="off"
+              placeholder="Gõ để tìm (vd: Áo, Váy)..."
+            />
+            <ul id="spa-product-dropdown" class="autocomplete-list" role="listbox" hidden></ul>
+          </div>
+
+          <div class="field">
+            <label for="spa-variant">Phân loại theo sản phẩm (Select load API 350ms)</label>
+            <select id="spa-variant" name="spaVariant" data-testid="spa-variant">
+              <option value="">-- Chờ chọn sản phẩm --</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="spa-package">Gói sản phẩm</label>
+            <select id="spa-package" name="spaPackage" data-testid="spa-package">
+              <option value="basic">Gói Cơ bản</option>
+              <option value="pro">Gói Pro</option>
+              <option value="vip">Gói VIP</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Mức ưu tiên</label>
+            <div class="radio-group">
+              <label><input type="radio" name="spaPriority" value="normal" checked /> Bình thường</label>
+              <label><input type="radio" name="spaPriority" value="urgent" /> Gấp</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="spa-note">Ghi chú đơn</label>
+            <textarea id="spa-note" name="spaNote" rows="2" placeholder="Nhập ghi chú giao hàng..."></textarea>
+          </div>
+
+          <div class="field">
+            <label class="checkbox-label">
+              <input id="spa-agree" name="spaAgree" type="checkbox" />
+              <span>Tôi xác nhận thông tin hợp lệ</span>
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button id="spa-submit-btn" data-testid="spa-submit-btn" class="btn-primary" type="submit">Gửi Form SPA</button>
+            <button id="spa-spawn-btn" data-testid="spa-spawn-btn" class="btn-secondary" type="button">Hiện nút trễ (450ms)</button>
+            <button id="spa-reset-counter" class="btn-secondary" type="button">Reset đếm</button>
+          </div>
+        </form>
+
+        <div id="spa-delayed-area"></div>
+
+        <div class="status-box">
+          <div><strong>Trạng thái SPA:</strong> <span id="spa-status">Chưa gửi</span></div>
+          <ul id="spa-history" class="history-list"></ul>
+        </div>
+      </section>
+
+      <!-- MODE B: FULL PAGE RELOAD FORM -->
+      <section class="card" id="mode-b-card">
+        <div class="card-header">
+          <h2>Chế độ B: Form Reload Trang (Traditional)</h2>
+          <span class="counter-pill">Đã reload: <span id="reload-submit-count">0</span></span>
+        </div>
+
+        <form id="reload-form" method="GET" action="test-forms.html">
+          <div class="field">
+            <label for="reload-name">Tên khách hàng</label>
+            <input id="reload-name" name="reloadName" data-testid="reload-name" type="text" placeholder="Ví dụ: Trần Thu Hà" required />
+          </div>
+
+          <div class="field">
+            <label for="reload-phone">Số điện thoại</label>
+            <input id="reload-phone" name="reloadPhone" data-testid="reload-phone" type="tel" placeholder="0909123456" required />
+          </div>
+
+          <div class="field">
+            <label for="reload-channel">Kênh tiếp nhận</label>
+            <select id="reload-channel" name="reloadChannel" data-testid="reload-channel">
+              <option value="facebook">Facebook</option>
+              <option value="zalo">Zalo OA</option>
+              <option value="website">Website</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button id="reload-submit-btn" data-testid="reload-submit-btn" class="btn-success" type="submit">Gửi &amp; Reload Trang</button>
+            <button id="reload-reset-counter" class="btn-secondary" type="button">Reset bộ đếm</button>
+          </div>
+        </form>
+
+        <div class="status-box">
+          <div><strong>Lần reload gần nhất:</strong> <span id="reload-last-info">Chưa có</span></div>
+          <ul id="reload-history" class="history-list"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script defer src="test-forms.js"></script>
+  <script defer src="../content/content-script.js"></script>
+</body>
+</html>

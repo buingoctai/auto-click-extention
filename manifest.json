@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Click & Form Loop",
+  "version": "1.0.1",
+  "description": "Ghi lại thao tác UI và tự động phát lại theo vòng lặp (Auto Loop) 100% local.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Auto Click & Form Loop",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/content-script.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["demo/test-forms.html", "demo/test-forms.js", "content/content-script.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
